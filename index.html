@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Para mi Rosario 💕</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            height: 100vh;
+            background: linear-gradient(to bottom, #0f001a, #1a0033);
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            cursor: pointer;
+        }
+        canvas { position: fixed; inset: 0; z-index: -2; }
+        #heart-container {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+        #big-heart {
+            font-size: 18rem;
+            color: #ff1493;
+            animation: beat 1.2s infinite alternate;
+            cursor: pointer;
+            text-shadow: 0 0 40px #ff69b4;
+            user-select: none;
+        }
+        #question, #response {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 4rem;
+            text-shadow: 0 0 30px #ff1493;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s;
+            z-index: 10;
+            text-align: center;
+        }
+        #response {
+            font-size: 3.5rem;
+            color: #ff69b4;
+        }
+        .btn {
+            margin: 30px 20px;
+            padding: 20px 60px;
+            font-size: 2.5rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #yesBtn {
+            background: #ff69b4;
+            color: white;
+            box-shadow: 0 0 30px #ff1493;
+        }
+        #yesBtn:hover { transform: scale(1.2); }
+        #noBtn {
+            background: #444;
+            color: white;
+        }
+        .hidden { opacity: 0; pointer-events: none; }
+        .visible { opacity: 1; pointer-events: auto; }
+
+        @keyframes beat {
+            from { transform: scale(1); }
+            to   { transform: scale(1.12); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg"></canvas>
+
+    <div id="heart-container">
+        <div id="big-heart">❤️</div>
+    </div>
+
+    <div id="question" class="hidden">
+        ¿Quieres ser mi San Valentín? 💝
+        <div style="margin-top: 50px;">
+            <button id="yesBtn" class="btn hidden">¡SÍ! 🥰</button>
+            <button id="noBtn" class="btn hidden">No... 😔</button>
+        </div>
+    </div>
+
+    <div id="response" class="hidden"></div>
+
+    <audio id="music" loop>
+        <source src="https://archive.org/download/indilamusicoggvorbis/Mini%20World/Indila%20-%20Love%20story.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Fondo estrellas
+        const canvas = document.getElementById('bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const stars = [];
+        for (let i = 0; i < 250; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.5 + 0.3,
+                speed: Math.random() * 0.4 + 0.1
+            });
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#fff';
+            stars.forEach(s => {
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+                ctx.fill();
+                s.y -= s.speed;
+                if (s.y < 0) {
+                    s.y = canvas.height;
+                    s.x = Math.random() * canvas.width;
+                }
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // Interactividad
+        const bigHeart = document.getElementById('big-heart');
+        const question = document.getElementById('question');
+        const response = document.getElementById('response');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const music = document.getElementById('music');
+
+        bigHeart.addEventListener('click', () => {
+            music.play().catch(()=>{});
+            bigHeart.style.display = 'none';
+            question.classList.remove('hidden');
+            yesBtn.classList.add('visible');
+            noBtn.classList.add('visible');
+        });
+
+        yesBtn.addEventListener('click', () => {
+            question.classList.add('hidden');
+            response.innerHTML = '¡SÍIIII! 🥹💍<br>Te amo con todo mi corazón, mi Rosario hermosa ❤️<br>Ahora eres mi San Valentín... para siempre 💕';
+            response.classList.remove('hidden');
+            launchConfetti();
+        });
+
+        noBtn.addEventListener('click', () => {
+            question.classList.add('hidden');
+            response.innerHTML = 'Ay nooo... 😭<br>Pero igual te voy a seguir queriendo un montón y voy a seguir intentando 💪❤️';
+            response.classList.remove('hidden');
+        });
+
+        function launchConfetti() {
+            for (let i = 0; i < 200; i++) {
+                const c = document.createElement('div');
+                c.style.cssText = `
+                    position:fixed; width:12px; height:12px; border-radius:50%;
+                    background:${['#ff69b4','#ff1493','#ffb6c1','#fff'][Math.floor(Math.random()*4)]};
+                    left:${Math.random()*100}vw; top:-20px;
+                    pointer-events:none; z-index:20;
+                    animation: fall ${Math.random()*3+2}s linear forwards;
+                `;
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 6000);
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes fall {
+            to { transform: translateY(120vh) rotate(1080deg); opacity:0; }
+        }
+    </style>
+
+</body>
+</html>
